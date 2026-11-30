@@ -1,0 +1,49 @@
+name: build
+on:
+  push:
+    paths:
+      - 'payload.b64'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack payload
+        run: |
+          if [ -f payload.b64 ]; then
+            base64 -d payload.b64 | tar xz
+            git rm -q -f payload.b64
+            git config user.name "mido-snap-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Update app files" || true
+            git push || true
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Prepare signing key from secret
+        env:
+          SIGN_BUNDLE: ${{ secrets.SIGN_BUNDLE }}
+        run: |
+          test -n "$SIGN_BUNDLE" || { echo "signing secret missing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/sign"
+          echo "$SIGN_BUNDLE" | base64 -d | tar xz -C "$RUNNER_TEMP/sign"
+          echo "SIGN_KEYSTORE=$RUNNER_TEMP/sign/release.jks" >> "$GITHUB_ENV"
+          echo "::add-mask::$(cat "$RUNNER_TEMP/sign/release.pw")"
+          echo "SIGN_PASSWORD=$(cat "$RUNNER_TEMP/sign/release.pw")" >> "$GITHUB_ENV"
+      - run: gradle -p android assembleRelease --no-daemon --stacktrace
+      - run: cp android/app/build/outputs/apk/release/app-release.apk midosnap.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: Mido Snap v1.0
+          files: midosnap.apk
