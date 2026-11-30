@@ -503,7 +503,7 @@
   }
   function delAccount() {
     const ov = h('div', { class: 'sheet', style: 'align-items:center;padding:16px', on: { click: e => e.target === ov && ov.remove() } });
-    const go2 = h('button', { class: 'btn red', style: 'width:100%', text: 'أيوه، امسح حسابي في التطبيقين نهائيا' });
+    const go2 = h('button', { class: 'btn red', style: 'width:100%;background:#c0392b;color:#fff;border-radius:12px;padding:14px;font-weight:700', text: 'أيوه، امسح حسابي في التطبيقين نهائيا' });
     ov.append(h('div', { style: 'border-radius:16px;padding:18px' },
       h('h3', { text: '⚠️ تحذير قبل ما تمسح', style: 'color:#c0392b' }),
       h('p', { text: 'حسابك مشترك بين ميدو سناب وميدو فيس. لو مسحته هنا، هيتمسح كمان من ميدو فيس.' }),
