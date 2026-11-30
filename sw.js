@@ -1,4 +1,4 @@
-const CACHE='ms-v2';
+const CACHE='ms-v3';
 const CORE=['./','./index.html','./style.css','./app.js','./config.js','./manifest.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

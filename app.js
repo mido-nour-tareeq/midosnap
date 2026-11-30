@@ -499,16 +499,26 @@
         h('p', {}, h('a', { href: 'privacy.html', target: '_blank', text: 'الخصوصية وقواعد المجتمع' })),
         h('button', { class: 'btn sec', text: 'تسجيل خروج', on: { click: () => { save(null); location.hash = ''; location.reload(); } } }), ' ',
         h('button', { class: 'btn red', text: 'حذف حسابي نهائيا', on: { click: delAccount } }),
-        h('p', { class: 'hint small', text: 'الحساب مشترك مع باقي تطبيقات ميدو، والحذف بيمسح كل حاجة فيها.' })));
+        h('p', { class: 'hint small', text: 'تنبيه: الحساب مشترك مع ميدو فيس. حذفه هنا بيمسحه من التطبيقين.' })));
   }
-  async function delAccount() {
-    if (!confirm('هيتمسح حسابك وكل سنابك وقصصك نهائيا (وفي تطبيقات ميدو التانية كمان). متأكد؟')) return;
-    const a = await api('/rest/v1/snaps?select=path&sender_id=eq.' + uid() + '&path=not.is.null');
-    for (const x of (a.ok ? await a.json() : [])) await delObj(x.path);
-    const b = await api('/rest/v1/stories?select=path&user_id=eq.' + uid());
-    for (const x of (b.ok ? await b.json() : [])) await delObj(x.path);
-    const d = await api('/rest/v1/rpc/delete_my_account', { method: 'POST', body: '{}' });
-    if (d.ok) { save(null); location.hash = ''; location.reload(); } else toast('حصلت مشكلة، جرّب تاني');
+  function delAccount() {
+    const ov = h('div', { class: 'sheet', style: 'align-items:center;padding:16px', on: { click: e => e.target === ov && ov.remove() } });
+    const go2 = h('button', { class: 'btn red', style: 'width:100%', text: 'أيوه، امسح حسابي في التطبيقين نهائيا' });
+    ov.append(h('div', { style: 'border-radius:16px;padding:18px' },
+      h('h3', { text: '⚠️ تحذير قبل ما تمسح', style: 'color:#c0392b' }),
+      h('p', { text: 'حسابك مشترك بين ميدو سناب وميدو فيس. لو مسحته هنا، هيتمسح كمان من ميدو فيس.' }),
+      h('p', { text: 'هيتمسح: السنابات والقصص، البوستات والتعليقات واللايكات، الأصدقاء، والبروفايل. ومفيش رجوع.' }),
+      go2, h('button', { text: 'لأ، رجوع', style: 'border-top:0' , on: { click: () => ov.remove() } })));
+    document.body.append(ov);
+    go2.onclick = async () => {
+      go2.disabled = true; go2.textContent = 'بيمسح...';
+      const a = await api('/rest/v1/snaps?select=path&sender_id=eq.' + uid() + '&path=not.is.null');
+      for (const x of (a.ok ? await a.json() : [])) await delObj(x.path);
+      const b = await api('/rest/v1/stories?select=path&user_id=eq.' + uid());
+      for (const x of (b.ok ? await b.json() : [])) await delObj(x.path);
+      const p = await api('/rest/v1/rpc/delete_my_account', { method: 'POST', body: '{}' });
+      if (p.ok) { save(null); location.hash = ''; location.reload(); } else { ov.remove(); toast('حصلت مشكلة، جرّب تاني'); }
+    };
   }
   async function adminView() {
     const p = page(h('button', { class: 'btn sec', text: '→ رجوع', on: { click: () => go('me') } }));
