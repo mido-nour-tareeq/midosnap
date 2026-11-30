@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.mido.snap'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.mido.snap'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            // Signing values come from the build environment only (GitHub Actions secrets).
+            def ks = System.getenv('SIGN_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SIGN_PASSWORD')
+                keyAlias 'release'
+                keyPassword System.getenv('SIGN_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            if (System.getenv('SIGN_KEYSTORE')) { signingConfig signingConfigs.release }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
